@@ -52,7 +52,7 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       { icon: '🇬🇧', name: 'English', tag: 'CEFR C1' },
       { icon: '🇮🇳', name: 'Hindi', tag: 'NATIVE' },
-      { icon: '🇹🇷', name: 'Turkish', tag: 'TÖMER A1' },
+      { icon: '🇷🇺', name: 'Russian', tag: 'CEFR A1' },
       { icon: '🇯🇵', name: 'Japanese', tag: 'JLPT N5' },
     ],
   },

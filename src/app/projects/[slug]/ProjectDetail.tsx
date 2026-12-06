@@ -228,7 +228,7 @@ export default function ProjectDetail({ project, repoStats }: ProjectDetailProps
         '  ram-ceiling           — Show 8GB RAM constraint',
         '  api-cost              — Show $0 API architecture',
         '  live-feeds            — List active data feeds',
-        '  offline-map           — Show Istanbul offline map status',
+        '  offline-map           — Show Moscow offline map status',
         '  help                  — Show this help',
         '  clear                 — Clear output',
       ]);
@@ -329,97 +329,168 @@ export default function ProjectDetail({ project, repoStats }: ProjectDetailProps
   const handleTensorgateSandbox = (cmd: string) => {
     const parts = cmd.split(' ');
     const base = parts[0].toLowerCase();
+    const arg = parts[1] ? parts[1].toLowerCase() : '';
 
     if (base === 'help') {
       addOutput([
-        'TensorGate — WIPS & Static Triage Console',
+        'TensorGate — Case Management & Analysis Console',
         '',
         'Commands:',
-        '  triage-apk <name>      — Simulate static APK triage',
-        '  triage-pe <name>       — Simulate static PE/ELF triage',
-        '  wips-deauth            — Simulate deauth flood detection',
-        '  wips-rogue-ap          — Simulate rogue AP detection',
-        '  check-deps             — Run --check-deps SHA-256 pre-flight',
-        '  alert-test             — Test ntfy/Telegram alert pipeline',
-        '  ram-telemetry          — Show live <1GB RAM bar',
-        '  help                   — Show this help',
-        '  clear                  — Clear output',
+        '  run            — Launch the platform (sudo python3 tensorgate.py)',
+        '  menu           — Show the eight-component launch menu',
+        '  doctor         — Run the environment verification battery',
+        '  pytest         — Run the regression suite',
+        '  release        — Run the release-readiness battery',
+        '  case new       — Create a case (CASE-XXX)',
+        '  case evidence  — Register an artifact (SHA-256 verified)',
+        '  case timeline  — Append a timeline event',
+        '  case finding   — Record an analytical finding',
+        '  case ioc       — Add an indicator of compromise',
+        '  case report    — Render the case report (JSON + Markdown)',
+        '  notify-test    — Dispatch a test alert (Telegram + ntfy.sh)',
+        '  help           — Show this help',
+        '  clear          — Clear output',
       ]);
-    } else if (base === 'triage-apk') {
-      const name = parts[1] || 'sample.apk';
+    } else if (base === 'run' || base === 'start') {
       addOutput([
-        `[TRIAGE APK] ${name}`,
-        `[TRIAGE APK] Mode: ZERO-EXECUTION STATIC ANALYSIS`,
-        `[TRIAGE APK] Parsing AndroidManifest.xml...`,
-        `[TRIAGE APK] Package: com.example.app`,
-        `[TRIAGE APK] Permissions:`,
-        `  █ android.permission.INTERNET`,
-        `  █ android.permission.CAMERA`,
-        `  █ android.permission.RECORD_AUDIO`,
-        `  █ android.permission.ACCESS_FINE_LOCATION`,
-        `  █ android.permission.READ_CONTACTS`,
-        `  █ android.permission.SEND_SMS`,
-        `[TRIAGE APK] Shannon Entropy Scan:`,
-        `  classes.dex:  7.21 bits/byte (normal)`,
-        `  libnative.so: 7.89 bits/byte (HIGH - possible packing)`,
-        `[TRIAGE APK] IOC Extraction:`,
-        `  URLs: 3 found (api.example.com, c2.badactor.net, ...)`,
-        `  IPs:  1 found (192.168.1.100)`,
-        `  Certs: 2 self-signed certificates`,
-        `[TRIAGE APK] Rule Matches:`,
-        `  [RULE-001] HIGH ENTROPY LIBRARY — libnative.so`,
-        `  [RULE-004] SUSPICIOUS PERMISSION COMBO — CAMERA+RECORD_AUDIO+LOCATION`,
-        `  [RULE-012] KNOWN C2 DOMAIN — c2.badactor.net`,
-        `[TRIAGE APK] VERDICT: SUSPICIOUS — 3 rule matches`,
-        `[TRIAGE APK] Alert dispatched: ntfy + Telegram`,
-      ], 'purple');
-    } else if (base === 'wips-deauth') {
-      addOutput([
-        `[WIPS DEAUTH] Simulating deauthentication flood...`,
-        `[WIPS DEAUTH] Interface: wlan0 (monitor mode)`,
-        `[WIPS DEAUTH] Detection: 802.11 management frame analysis`,
-        `[WIPS DEAUTH] Threshold: 50 deauth frames/sec per BSSID`,
-        `[WIPS DEAUTH] ┌──────────────────────────────────────┐`,
-        `[WIPS DEAUTH] │ ATTACK DETECTED                      │`,
-        `[WIPS DEAUTH] │ BSSID: AA:BB:CC:DD:EE:FF             │`,
-        `[WIPS DEAUTH] │ SSID: "CorporateWiFi"                │`,
-        `[WIPS DEAUTH] │ Rate: 247 deauth/sec                 │`,
-        `[WIPS DEAUTH] │ Source: 11:22:33:44:55:66 (spoofed)  │`,
-        `[WIPS DEAUTH] └──────────────────────────────────────┘`,
-        `[WIPS DEAUTH] Mode: PASSIVE IDS (monitoring only)`,
-        `[WIPS DEAUTH] Alert: ntfy/tensorgate-alerts + Telegram`,
-        `[WIPS DEAUTH] Payload: {type: "deauth_flood", bssid, rate, timestamp}`,
+        '[LAUNCH] sudo python3 tensorgate.py',
+        '[LAUNCH] TensorGate v1.0 — root privileges detected',
+        '[LAUNCH] config.json loaded — 12 top-level keys',
+        '[LAUNCH] Doctor: 7 PASS | 0 WARN | 0 FAIL',
+        '[LAUNCH] Active case: CASE-001',
+        '[LAUNCH]',
+        '[LAUNCH] ── MODULE MENU ─────────────────────────────',
+        "[LAUNCH]   k  DARKVECTOR       Android pentesting",
+        "[LAUNCH]   a  DroidOverwatch   ADB device management",
+        "[LAUNCH]   q  QuishStrike      Credential capture",
+        "[LAUNCH]   f  ForensicWave     Audio forensics",
+        "[LAUNCH]   e  EntitySieve      bulk_extractor entities",
+        "[LAUNCH]   y  MYTH             YARA malware analysis",
+        "[LAUNCH]   l  MemQuarry        Memory + Volatility 3",
+        "[LAUNCH]   r  NovaMend         Data recovery",
+        '[LAUNCH] ────────────────────────────────────────────',
+        '[LAUNCH] Each component refuses to run outside TensorGate',
+        '[LAUNCH] (TENSORGATE_LAUNCHED handshake enforced)',
       ], 'green');
-    } else if (base === 'check-deps') {
+    } else if (base === 'menu') {
       addOutput([
-        `[CHECK-DEPS] Supply-Chain Verification Pre-flight`,
-        `[CHECK-DEPS] External Tool 1: yara-4.3.2`,
-        `[CHECK-DEPS]   URL: https://github.com/VirusTotal/yara/releases/download/v4.3.2/yara-4.3.2.tar.gz`,
-        `[CHECK-DEPS]   SHA-256: a1b2c3d4e5f6... (verified ✓)`,
-        `[CHECK-DEPS] External Tool 2: capstone-5.0.1`,
-        `[CHECK-DEPS]   URL: https://github.com/capstone-engine/capstone/archive/5.0.1.tar.gz`,
-        `[CHECK-DEPS]   SHA-256: f6e5d4c3b2a1... (verified ✓)`,
-        `[CHECK-DEPS] Internal Dependencies:`,
-        `[CHECK-DEPS]   numpy, scipy, cryptography, reedsolo, pyyaml`,
-        `[CHECK-DEPS]   All pinned, hash-verified via pip-audit`,
-        `[CHECK-DEPS] Packaging: Automated package manager`,
-        `[CHECK-DEPS] Release Footprint: 947 MB (< 1 GB target ✓)`,
-        `[CHECK-DEPS] Refactored from: ~2.8 GB → 947 MB (66% reduction)`,
+        '[MENU] Eight specialist components (menu keys):',
+        "  k  DARKVECTOR      Android pentesting: device control, APK",
+        "                     analysis, scanning, payload generation",
+        "  a  DroidOverwatch  Android device management over ADB",
+        "  q  QuishStrike     Credential-capture toolkit: served pages,",
+        "                     QR codes, tunnels, correlation",
+        "  f  ForensicWave     Audio forensics: DSP, transcription,",
+        "                     keyword detection, context scoring, reports",
+        "  e  EntitySieve      Entity extraction over bulk_extractor",
+        "  y  MYTH            YARA-based malware analysis",
+        "  l  MemQuarry       Volatile memory acquisition +",
+        "                     Volatility 3 analysis",
+        "  r  NovaMend        Data recovery via TestDisk/PhotoRec",
       ], 'cyan');
-    } else if (base === 'ram-telemetry') {
+    } else if (base === 'doctor') {
       addOutput([
-        `[RAM TELEMETRY] Live Memory Monitor`,
-        `[RAM TELEMETRY] ┌────────────────────────────────────────┐`,
-        `[RAM TELEMETRY] │ ████████████████████░░░░░░░░░░  642 MB  │`,
-        `[RAM TELEMETRY] │ Limit: 1024 MB (1 GB ceiling)            │`,
-        `[RAM TELEMETRY] │ Headroom: 382 MB (37%)                   │`,
-        `[RAM TELEMETRY] └────────────────────────────────────────┘`,
-        `[RAM TELEMETRY] Modules:`,
-        `  Static Triage:    180 MB`,
-        `  WIPS Monitor:     220 MB`,
-        `  Alert Pipeline:   45 MB`,
-        `  Dependency Mgr:   95 MB`,
-        `  Overhead:         102 MB`,
+        '[DOCTOR] python3 -m core.doctor',
+        '[DOCTOR] ─ TensorGate Doctor ─',
+        '',
+        '[PASS] project: Project root valid: /home/you/tensorgate',
+        '[PASS] core: 7 required core modules present.',
+        '[PASS] directories: All required runtime directories are present.',
+        '[PASS] config: Configuration is valid JSON with 12 top-level keys.',
+        '[PASS] python: Python 3.11.x is running.',
+        '[PASS] tools: All required command-line tools are available.',
+        '[PASS] registry: All 8 external modules are registered correctly.',
+        '',
+        'Summary: 7 PASS | 0 WARN | 0 FAIL',
+        '[DOCTOR] exit code 0 — usable in scripts',
+      ], 'green');
+    } else if (base === 'pytest' || base === 'test') {
+      addOutput([
+        '[PYTEST] python3 -m pytest -q',
+        '[PYTEST] core managers, API, job lifecycle, database',
+        '[PYTEST] migration, notifications, each component,',
+        '[PYTEST] release checks',
+        '[PYTEST] ✓ 1434 passed, 10 skipped',
+        '[PYTEST] (skipped = optional ForensicWave audio stack)',
+      ], 'green');
+    } else if (base === 'release') {
+      addOutput([
+        '[RELEASE] ReleaseChecker — release-readiness battery',
+        '[RELEASE]   compilation           PASS',
+        '[RELEASE]   dependency_discipline PASS  (core/ stdlib only)',
+        '[RELEASE]   debug_leftovers       PASS',
+        '[RELEASE]   hardcoded_paths       PASS  (via core.paths)',
+        '[RELEASE]   documentation         PASS',
+        '[RELEASE]   manifest_integrity    PASS  (all JSON parses)',
+        '[RELEASE]   credential_leakage    PASS',
+        '[RELEASE]   gitignore_coverage    PASS',
+        '[RELEASE]   checkpoint_integrity  PASS',
+        '[RELEASE]   packaging             PASS  (pyproject.toml)',
+        '[RELEASE]   test_suite            PASS  (1434 passed, 10 skipped)',
+        '[RELEASE] verdict: READY',
+      ], 'green');
+    } else if (base === 'case') {
+      if (arg === 'new') {
+        addOutput([
+          '[CASE] CaseManager — creating case...',
+          '[CASE] CASE-001 created — cases/CASE-001/',
+          '[CASE]   case.json     ✓',
+          '[CASE]   evidence/     ✓',
+          '[CASE]   timeline/     ✓',
+          '[CASE]   findings/     ✓',
+          '[CASE]   iocs/         ✓',
+          '[CASE]   reports/      ✓',
+          '[CASE]   jobs/         ✓',
+          '[CASE] Atomic write (temp + rename) — no half-written manifest',
+        ], 'purple');
+      } else if (arg === 'evidence') {
+        addOutput([
+          '[EVIDENCE] EvidenceManager — registering artifact...',
+          '[EVIDENCE] source: sample.apk',
+          '[EVIDENCE] SHA-256: 9f2c4b7e…a41d (verified ✓)',
+          '[EVIDENCE] cases/CASE-001/evidence/sample.apk',
+          '[EVIDENCE] manifest.json updated — 1 artifact registered',
+          '[EVIDENCE] Reads stay read-only; retrieval is case-scoped',
+        ], 'purple');
+      } else if (arg === 'timeline') {
+        addOutput([
+          '[TIMELINE] TimelineManager — appending event...',
+          '[TIMELINE] 2026-05-19T10:04:11Z  artifact_registered',
+          '[TIMELINE]   actor: analyst   ref: sample.apk',
+          '[TIMELINE] events.json updated — chronological order preserved',
+        ], 'purple');
+      } else if (arg === 'finding') {
+        addOutput([
+          '[FINDINGS] FindingsManager — recording finding...',
+          '[FINDINGS] title: Packed native library in sample.apk',
+          '[FINDINGS] severity: medium   confidence: high',
+          '[FINDINGS] refs: sample.apk (evidence), events.json (timeline)',
+          '[FINDINGS] RelationshipValidator — all references resolve ✓',
+        ], 'purple');
+      } else if (arg === 'ioc') {
+        addOutput([
+          '[IOC] IOCManager — adding indicator of compromise...',
+          '[IOC] type: domain   value: c2.example.net',
+          '[IOC] type: ipv4     value: 203.0.113.42',
+          '[IOC] manifest.json updated — 2 indicators recorded',
+        ], 'purple');
+      } else if (arg === 'report') {
+        addOutput([
+          '[REPORT] ReportEngine — rendering CASE-001...',
+          '[REPORT] cases/CASE-001/reports/report.json ✓',
+          '[REPORT] cases/CASE-001/reports/report.md   ✓',
+          '[REPORT] sections: evidence, timeline, findings, iocs',
+          '[REPORT] AnalyticsEngine — reproducible case metrics included',
+        ], 'purple');
+      } else {
+        addOutput([`[CASE] usage: case new | evidence | timeline | finding | ioc | report`], 'error');
+      }
+    } else if (base === 'notify-test' || base === 'alert-test') {
+      addOutput([
+        '[NOTIFY] shared_notify.py — test alert',
+        '[NOTIFY] Telegram  ✓ delivered (HTML parse mode, escaped)',
+        '[NOTIFY] ntfy.sh   ✓ delivered (topic: tensorgate-alerts)',
+        '[NOTIFY] One bridge, both channels — one notification policy',
       ], 'green');
     } else if (base === 'clear') {
       setSandboxOutput([]);
@@ -452,7 +523,7 @@ export default function ProjectDetail({ project, repoStats }: ProjectDetailProps
         echobaud: ['modulate', 'spectrogram', 'inspect-frame', 'benchmark', 'help', 'clear'],
         phaseveil: ['audio-hide', 'audio-extract', 'timing-send', 'timing-listen', 'analyze-audio', 'analyze-timing', 'demo-clean', 'demo-covert', 'help', 'clear'],
         'osint-center': ['architecture', 'privacy-boundaries', 'ram-ceiling', 'api-cost', 'live-feeds', 'offline-map', 'help', 'clear'],
-        tensorgate: ['triage-apk', 'triage-pe', 'wips-deauth', 'wips-rogue-ap', 'check-deps', 'alert-test', 'ram-telemetry', 'help', 'clear'],
+        tensorgate: ['run', 'menu', 'doctor', 'pytest', 'release', 'case', 'notify-test', 'help', 'clear'],
       };
       const cmds = commands[project.slug] || ['help', 'clear'];
       const matches = cmds.filter((c) => c.startsWith(sandboxInput.toLowerCase()));
@@ -474,7 +545,7 @@ export default function ProjectDetail({ project, repoStats }: ProjectDetailProps
     echobaud: ['modulate AGRA->2028', 'modulate AGRA->2028 ultrasonic', 'spectrogram AGRA->2028', 'inspect-frame AGRA->2028', 'benchmark', 'clear'],
     phaseveil: ['audio-hide PhaseVeil demo', 'analyze-audio', 'demo-clean', 'demo-covert', 'help', 'clear'],
     'osint-center': ['architecture', 'privacy-boundaries', 'ram-ceiling', 'api-cost', 'help', 'clear'],
-    tensorgate: ['triage-apk sample.apk', 'wips-deauth', 'check-deps', 'ram-telemetry', 'help', 'clear'],
+    tensorgate: ['run', 'doctor', 'case new', 'case evidence', 'pytest', 'release', 'menu', 'help', 'clear'],
   };
 
   return (

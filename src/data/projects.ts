@@ -81,7 +81,7 @@ const phaseveilArchitecture = `                    ┌────────�
 const osintCenterArchitecture = `OSINT Center/
 ├── index.html              app shell (login, header, legend, CCTV modal)
 ├── serve.py                local server + /proxy + HLS playlist rewriting
-├── download_istanbul_map.py  offline map downloader (free, resumable)
+├── download_moscow_map.py   offline map downloader (free, resumable)
 ├── css/
 │   ├── base.css            theme variables, reset, primitives, animations
 │   ├── shell.css           login, loader, header, ticker, nav, layout
@@ -98,92 +98,68 @@ const osintCenterArchitecture = `OSINT Center/
 │   ├── feeds/              one file per data source (flights, aircraftMeta, quakes, disasters, conflicts, maritime, cyber, cyberAttacks, news, satellites, cctv)
 │   ├── data/               statics, msidMid (MMSI MID → flag country)
 │   └── ui/                 login, clock, ticker, eventLog, tabs, legend, panels
-└── maps/istanbul/          offline map tiles (if downloaded)`;
+└── maps/moscow/           offline map tiles (if downloaded)`;
 
-const tensorgateArchitecture = `TENSORGATE ARCHITECTURE
-═══════════════════════════
+const tensorgateArchitecture = `TENSORGATE ARCHITECTURE (v1.0)
+═══════════════════════════════
 
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           TENSORGATE CORE                                    │
-│                                                                              │
-│  ┌─────────────────────┐  ┌─────────────────────┐  ┌─────────────────────┐  │
-│  │  STATIC TRIAGE      │  │  802.11 WIPS        │  │  ALERT PIPELINE     │  │
-│  │  ENGINE             │  │  MONITOR            │  │                     │  │
-│  │                     │  │                     │  │  ┌───────────────┐  │  │
-│  │  • PE/ELF/APK Parse │  │  • Deauth Flood     │  │  │ ntfy.sh       │  │  │
-│  │  • Entropy Analysis │  │  • Rogue AP Detect  │  │  │ Telegram Bot  │  │  │
-│  │  • Permission Enum  │  │  • Mgmt Frame Spoof │  │  │ Zero Cloud    │  │  │
-│  │  • IOC Extraction   │  │  • Passive IDS Mode │  │  │ Zero AI/ML    │  │  │
-│  │  • Zero Execution   │  │  • Auth Lab Active  │  │  └───────────────┘  │  │
-│  └─────────────────────┘  └─────────────────────┘  └─────────────────────┘  │
-│                                                                              │
-│  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │                    DEPENDENCY MANAGER (< 1 GB)                       │    │
-│  │  • Automated package manager                                        │    │
-│  │  • SHA-256 verification for 2 external free tools                   │    │
-│  │  • Refactored from ~2.5-3 GB → < 1 GB release footprint            │    │
-│  └─────────────────────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-STATIC TRIAGE PIPELINE
-═══════════════════════
-
-  INPUT (PE/ELF/APK)
+  tensorgate.py  ── platform entry point (requires root)
+        │
+        ├── config.json  (single source of configuration truth)
+        │
+        ├── interactive module menu
+        │
+        ├──▶ shared_notify.py ──▶ Telegram + ntfy.sh
+        │       (one bridge, HTML parse mode, escaped text)
         │
         ▼
-  ┌─────────────────┐
-  │ HEADER PARSER   │  → DOS/PE headers, ELF ident, APK manifest
-  └────────┬────────┘
+  ┌───────────────────────────────────────────────────────────────────────┐
+  │  CORE — single-purpose managers (Python 3.11+, standard library only)  │
+  │                                                                        │
+  │  cases.py        CaseManager      case records + directory handling   │
+  │  evidence.py     EvidenceManager  artifact registration, SHA-256      │
+  │  timeline.py     TimelineManager  chronological events                │
+  │  findings.py     FindingsManager  analytical findings                 │
+  │  iocs.py         IOCManager       indicators of compromise             │
+  │  reports.py      ReportEngine     case reports as JSON and Markdown   │
+  │  jobs.py         JobManager       background jobs, explicit lifecycle │
+  │  secrets.py      SecretManager    secrets kept outside the repository │
+  │  api.py          DashboardAPI     read-only HTTP API                  │
+  │  analytics.py    AnalyticsEngine  reproducible case metrics           │
+  │  relationships.py RelationshipValidator  cross-manager references     │
+  │  database.py     SQLite mirror (opt-in: backup → migrate → verify)    │
+  │  release.py      ReleaseChecker   release-readiness battery           │
+  │  doctor.py       environment diagnostics (tensorgate-doctor)          │
+  │  paths.py        config.py       filesystem locations, configuration   │
+  └───────────────────────────────────────────────────────────────────────┘
         │
+        │  JSON manifests are the source of truth; writes are atomic
+        │  (temp file + rename), reads are read-only, case isolation is
+        │  enforced at the manager boundary
         ▼
-  ┌─────────────────┐
-  │ ENTROPY SCANNER │  → Shannon entropy per section (detect packing/encryption)
-  └────────┬────────┘
-        │
-        ▼
-  ┌─────────────────┐
-  │ PERMISSION/IOC  │  → Android permissions, suspicious API calls, URLs, IPs
-  │ EXTRACTOR       │
-  └────────┬────────┘
-        │
-        ▼
-  ┌─────────────────┐
-  │ RULE ENGINE     │  → Deterministic YARA-like rules, no ML
-  └────────┬────────┘
-        │
-        ▼
-  OUTPUT: JSON report + ntfy/Telegram alert
+  cases/CASE-XXX/
+  ├── case.json
+  ├── evidence/    (registered artifacts + manifest.json)
+  ├── timeline/    (events.json)
+  ├── findings/    (manifest.json)
+  ├── iocs/        (manifest.json)
+  ├── reports/     (report.json + report.md)
+  └── jobs/        (manifest.json + per-job artifacts)
 
-WIPS MONITOR PIPELINE
-══════════════════════
+  EIGHT COMPONENTS — each carries a launch handshake and refuses to run
+  outside TensorGate (TENSORGATE_LAUNCHED=1):
 
-  WIFI INTERFACE (monitor/AP mode)
-        │
-        ▼
-  ┌─────────────────┐
-  │ FRAME CAPTURE   │  → 802.11 management frames
-  └────────┬────────┘
-        │
-        ├──────────────────┬──────────────────┐
-        ▼                  ▼                  ▼
-  ┌───────────┐      ┌───────────┐      ┌───────────┐
-  │ DEAUTH    │      │ ROGUE AP  │      │ SPOOFED   │
-  │ FLOOD     │      │ DETECT    │      │ MGMT      │
-  │ DETECTOR  │      │ (BSSID    │      │ FRAMES    │
-  │           │      │  mismatch)│      │           │
-  └─────┬─────┘      └─────┬─────┘      └─────┬─────┘
-        │                  │                  │
-        └──────────────────┼──────────────────┘
-                           ▼
-                   ┌───────────────┐
-                   │ THREAT SCORE  │  → Rule-based, deterministic
-                   │ AGGREGATOR    │
-                   └───────┬───────┘
-                           │
-                           ▼
-                   ┌───────────────┐
-                   │ ALERT PIPELINE│  → ntfy + Telegram, zero cloud
-                   └───────────────┘`;
+  ┌────┬─────────────────┬──────────────────────────────────────────────────┐
+  │ k  │ DARKVECTOR      │ Android pentesting: device control, APK analysis │
+  │    │                 │ network + vulnerability scanning, exploitation   │
+  │ a  │ DroidOverwatch  │ Android device management over ADB               │
+  │ q  │ QuishStrike     │ Credential-capture toolkit (pages, QR, tunnels)  │
+  │ f  │ ForensicWave     │ Audio forensics: DSP, transcription, reports    │
+  │ e  │ EntitySieve      │ Entity extraction over bulk_extractor          │
+  │ y  │ MYTH            │ YARA-based malware analysis                      │
+  │ l  │ MemQuarry       │ Volatile memory acquisition + Volatility 3       │
+  │ r  │ NovaMend        │ Data recovery via TestDisk and PhotoRec          │
+  └────┴─────────────────┴──────────────────────────────────────────────────┘`;
 
 export const projects: Project[] = [
   {
@@ -369,7 +345,7 @@ phaseveil benchmark [--json bench.json]`,
 - **INTEL FEEDS**: Same RSS headlines as OVERVIEW as full list.
 - **SATELLITES**: CelesTrak TLEs + satellite.js SGP4 propagation.
 
-**Architecture**: Native ES modules (type="module") served via Python serve.py which provides /proxy endpoint (GET/POST, any http(s) URL, follows redirects, forwards headers) and rewrites HLS playlists for camera playback. Bundled libraries (Leaflet, markercluster, satellite.js, hls.js) in js/vendor/ with CDN fallback. Offline Istanbul map downloader (free, resumable, 39,706 tiles, 277 MB, z0–z19). Free-tier etiquette configured: OpenSky 5 min refresh (288/day), others 2.5–30 min.`,
+**Architecture**: Native ES modules (type="module") served via Python serve.py which provides /proxy endpoint (GET/POST, any http(s) URL, follows redirects, forwards headers) and rewrites HLS playlists for camera playback. Bundled libraries (Leaflet, markercluster, satellite.js, hls.js) in js/vendor/ with CDN fallback. Offline Moscow map downloader (free, resumable, 39,706 tiles, 277 MB, z0–z19). Free-tier etiquette configured: OpenSky 5 min refresh (288/day), others 2.5–30 min.`,
     tags: ['PYTHON', 'JAVASCRIPT', 'OSINT', 'LEAFLET', 'HLS.JS', 'SATELLITE.JS', 'PUBLIC-APIS'],
     icon: '🛰️',
     githubUrl: 'https://github.com/agiprogrammerch/osint-center',
@@ -381,7 +357,7 @@ phaseveil benchmark [--json bench.json]`,
       'Map Engine': 'Leaflet 1.9+ with markercluster, preferCanvas + chunkedLoading',
       'Satellite Tracking': 'satellite.js (SGP4) + CelesTrak TLEs',
       'Video Playback': 'hls.js (live watchdog) + native HLS fallback (Safari)',
-      'Offline Maps': 'download_istanbul_map.py — resumable, polite (3 workers, 0.2s delay)',
+      'Offline Maps': 'download_moscow_map.py — resumable, polite (3 workers, 0.2s delay)',
       'Aircraft Enrichment': 'hexdb.io + api.adsb.lol (free, key-less, 30-day localStorage cache)',
       'Offline Decoding': 'Airline callsign prefixes (~100), ICAO type codes (~150), MMSI MID → flag',
       'Proxy Features': 'GET/POST, any http(s) URL, redirect follow, header forwarding, HLS playlist rewrite',
@@ -392,8 +368,8 @@ phaseveil benchmark [--json bench.json]`,
       'Map Layers': 'Flights, Military, Ships, Conflicts, Quakes, Fires, Cyber, Satellites, CCTV',
       'Controls': 'Zoom, pan, graticule (G), day/night terminator (N), crosshair (C), coords (M), basemap (B), fullscreen (F)',
       'Search': 'Coordinates (DD/DMS) + Nominatim place search (free, key-less)',
-      'Basemaps': 'OSM DARK (German mirror), OSM, TOPO, SAT VIEW (Esri), Offline Istanbul',
-      'Offline Istanbul': '39,706 tiles, 277 MB, z0–z19, osm-de source',
+      'Basemaps': 'OSM DARK (German mirror), OSM, TOPO, SAT VIEW (Esri), Offline Moscow',
+      'Offline Moscow': '39,706 tiles, 277 MB, z0–z19, osm-de source',
       'Peak RAM (Browser)': '~200-400 MB depending on active layers',
       'Dependencies': 'Zero — all libraries vendored, only live feeds need internet',
     },
@@ -406,11 +382,11 @@ python3 serve.py --port 8080  # optional custom port
 # Username: agiprogrammerch
 # Password: Hacker@11
 
-# Download offline Istanbul map
-python3 download_istanbul_map.py                 # quick preset (z0-13 metro + z14-15 core, ~2,366 tiles)
-python3 download_istanbul_map.py --preset standard  # z0-13 metro + z10-16 core, ~7,648 tiles
-python3 download_istanbul_map.py --preset full     # z0-13 metro + z10-19 core, ~425k tiles
-python3 download_istanbul_map.py --bbox 51.4,-0.15,51.6,0.05 --zoom 8-14 -l london`,
+# Download offline Moscow map
+python3 download_moscow_map.py                  # quick preset (z0-13 metro + z14-15 core, ~2,366 tiles)
+python3 download_moscow_map.py --preset standard  # z0-13 metro + z10-16 core, ~7,648 tiles
+python3 download_moscow_map.py --preset full     # z0-13 metro + z10-19 core, ~425k tiles
+python3 download_moscow_map.py --bbox 51.4,-0.15,51.6,0.05 --zoom 8-14 -l london`,
     benchmarkData: {
       'Data Feeds': ['Source', 'Refresh', 'Status'],
       'Flights (OpenSky)': ['5 min (2 min OAuth)', 'Live / Simulated fallback'],
@@ -432,91 +408,86 @@ python3 download_istanbul_map.py --bbox 51.4,-0.15,51.6,0.05 --zoom 8-14 -l lond
     slug: 'tensorgate',
     num: '04',
     title: 'TENSORGATE',
-    subtitle: 'Defensive Cybersecurity, Digital Forensics & Authorized Vulnerability Assessment Suite',
-    status: 'Active Development — Public v1.0 Targeting Mid-2027',
-    description: 'Modular defensive cybersecurity suite: zero-execution static malware/APK triage, 802.11 WIPS & router anomaly monitor, deterministic real-time alert pipeline, sub-1 GB packaging. 100% rule-based, zero AI/ML, $0 paid APIs.',
-    longDescription: `TensorGate is a modular defensive cybersecurity, digital forensics, and authorized vulnerability assessment suite — explicitly scoped for defensive monitoring, digital forensics, and authorized lab validation only. Never described as a "hacking framework."
+    subtitle: 'Case-Scoped Cybersecurity Investigation & Analysis Platform',
+    status: 'Production Ready • v1.0.0',
+    description: 'Case-scoped investigation platform: evidence with SHA-256 verification, timeline, findings, and IOCs, wrapped in reporting, secrets management, background jobs, a read-only HTTP API, analytics, and eight bundled specialist analysis tools. Python 3.11+, standard-library core, zero third-party dependencies.',
+    longDescription: `TensorGate is a case-scoped investigation platform. A case holds evidence, a timeline, findings, and indicators of compromise; around that core it provides reporting, a resource registry, secrets management, background jobs, a read-only HTTP API, analytics, and a controlled migration path to SQLite. It also bundles eight specialist analysis tools as first-class components.
 
-**Core Modules:**
+**Core platform (\`core/\` — Python 3.11+, standard library only):**
+- Case-scoped managers for evidence (SHA-256 verification), timeline, findings, and IOCs; cross-manager reference validation keeps every record consistent
+- \`ReportEngine\` renders each case as JSON and Markdown; \`AnalyticsEngine\` computes reproducible case metrics
+- \`JobManager\` runs background jobs with an explicit lifecycle; \`SecretManager\` keeps application secrets outside the repository
+- \`DashboardAPI\` is a read-only HTTP API; the SQLite mirror is opt-in and derived (backup → migrate → verify, with rollback)
+- Manifests stay JSON: writes are atomic (temp file + rename), reads are read-only, and case isolation is enforced at the manager boundary
+- \`Doctor\` (\`python3 -m core.doctor\`, or \`tensorgate-doctor\` after install) verifies the environment; \`ReleaseChecker\` runs the release-readiness battery
 
-1. **Zero-Execution Static Malware & Android APK Triage Engine**: Statically inspects Windows PE, Linux ELF, and Android APK binaries without running VMs or executing payloads. Performs header parsing, Shannon entropy checks, permission and IOC extraction. All analysis is static — zero execution risk.
+**Eight specialist components** — each carries a launch handshake and refuses to run outside TensorGate: DARKVECTOR (Android pentesting), DroidOverwatch (ADB device management), QuishStrike (credential capture), ForensicWave (audio forensics), EntitySieve (bulk_extractor entity extraction), MYTH (YARA malware analysis), MemQuarry (memory acquisition + Volatility 3), and NovaMend (data recovery via TestDisk/PhotoRec).
 
-2. **802.11 Wireless Intrusion Prevention System (WIPS) & Router Anomaly Monitor**: Activates when connected to Wi-Fi with a basic monitor/AP-mode Wi-Fi dongle to detect active wireless attacks: deauthentication floods, rogue APs, spoofed management frames. Defaults to Passive IDS monitoring; authorized-lab active isolation engineered to block suspicious actors without inspecting or invading legitimate clients' privacy.
+**Operations:** one \`config.json\` is the single configuration truth for the platform and every component; notifications go to Telegram and ntfy.sh through one shared bridge (HTML parse mode, escaped text). Tests: \`python3 -m pytest -q\` — 1434 passed, 10 skipped (ForensicWave's optional audio stack).
 
-3. **Deterministic Real-Time Alert Pipeline**: Dispatches live incident notifications via ntfy and Telegram with zero cloud dependency or AI inference. Rule-based deterministic engine only.
-
-4. **Sub-1 GB Packaging & Supply-Chain Dependency Manager**: Refactored from ~2.5–3 GB down to a < 1 GB release footprint via a built-in automated package manager. Includes documented manual download and SHA-256 checksum verification for 2 external free tools before automated setup.
-
-**Verified Resource Footprint:**
-- Peak RAM strictly < 1 GB
-- Smooth execution on low-end integrated GPU (128 MB VRAM)
-- 100% deterministic rule-based engine (zero AI/ML models)
-- $0 paid APIs
-
-**Disclaimer**: Explicitly scoped for defensive monitoring, digital forensics, and authorized lab validation only.`,
-    tags: ['PYTHON', 'STATIC-ANALYSIS', 'WIPS', '802.11', 'FORENSICS', 'NTFY', 'TELEGRAM', 'ZERO-AI'],
+**Disclaimer:** dual-use. Capabilities are provided for authorized security testing only — use exclusively on systems you own or are explicitly authorized to test.`,
+    tags: ['PYTHON', 'CASE-MANAGEMENT', 'FORENSICS', 'IOC', 'YARA', 'VOLATILITY-3', 'BULK-EXTRACTOR', 'SQLITE', 'TELEGRAM', 'NTFY', 'ZERO-CLOUD'],
     icon: '🛡️',
     githubUrl: 'https://github.com/agiprogrammerch/tensorgate',
     isFlagship: true,
     architecture: tensorgateArchitecture,
     specifications: {
-      'Static Triage Targets': 'Windows PE, Linux ELF, Android APK',
-      'Analysis Mode': 'Zero-execution static analysis only',
-      'Header Parsing': 'PE DOS/NT headers, ELF ident/program headers, APK AndroidManifest.xml',
-      'Entropy Analysis': 'Shannon entropy per section (packing/encryption detection)',
-      'Permission Enumeration': 'Android dangerous permissions, suspicious API calls',
-      'IOC Extraction': 'URLs, IPs, domains, file paths, registry keys, crypto constants',
-      'Rule Engine': 'Deterministic YARA-like rules, zero ML/AI',
-      'WIPS Interface': 'Monitor/AP mode Wi-Fi dongle (basic hardware)',
-      'Deauth Detection': '802.11 management frame analysis, flood thresholding',
-      'Rogue AP Detection': 'BSSID/SSID mismatch, beacon anomaly analysis',
-      'Mgmt Frame Spoofing': 'Sequence number analysis, timestamp validation',
-      'Default Mode': 'Passive IDS (monitoring only)',
-      'Authorized Active Mode': 'Lab isolation only, no legitimate client inspection',
-      'Alert Channels': 'ntfy.sh (self-hosted or public), Telegram Bot API',
-      'Alert Dependency': 'Zero cloud, zero AI inference, deterministic rules',
-      'Packaging': 'Built-in automated package manager, < 1 GB footprint',
-      'External Tools': '2 free tools with documented manual download + SHA-256 verification',
-      'Peak RAM': '< 1 GB (verified)',
-      'GPU Requirement': 'Integrated GPU (128 MB VRAM) sufficient',
-      'AI/ML Models': 'ZERO — 100% deterministic rule-based',
-      'Paid APIs': '$0',
-      'Scope': 'Defensive monitoring, digital forensics, authorized lab validation ONLY',
+      'Platform': 'TensorGate v1.0 — case-scoped investigation platform',
+      'Runtime': 'Python 3.11+, Linux (several components require root)',
+      'Core Dependencies': 'ZERO — core/ is standard-library only',
+      'Entry Point': 'sudo python3 tensorgate.py (interactive module menu)',
+      'Environment Check': 'python3 -m core.doctor / tensorgate-doctor (7 checks, exits non-zero on failure)',
+      'Storage': 'JSON manifests under cases/CASE-XXX/ (source of truth)',
+      'Writes': 'Atomic — temp file + rename, no half-written manifests',
+      'Reads': 'Read-only — filtering and retrieval never create files',
+      'Case Isolation': 'Enforced at the manager boundary on every retrieval/filter',
+      'Evidence': 'Artifact registration + SHA-256 verification',
+      'Reports': 'JSON + Markdown, generated per case (ReportEngine)',
+      'SQLite Mirror': 'Opt-in and derived — backup, migrate, verify, rollback',
+      'Background Jobs': 'JobManager — explicit lifecycle + per-job artifacts',
+      'Secrets': 'SecretManager — application secrets live outside the repository',
+      'HTTP API': 'DashboardAPI — read-only',
+      'Analytics': 'Reproducible case metrics (AnalyticsEngine)',
+      'Components': '8 — DARKVECTOR, DroidOverwatch, QuishStrike, ForensicWave, EntitySieve, MYTH, MemQuarry, NovaMend',
+      'Component Handshake': 'TENSORGATE_LAUNCHED=1 — each refuses to run outside TensorGate',
+      'Notifications': 'shared_notify.py → Telegram + ntfy.sh (HTML parse mode, escaped text)',
+      'Configuration': 'Single config.json in the project root, one section per component',
+      'Packaging': 'pip install . exposes the tensorgate-doctor console command',
+      'Test Suite': 'python3 -m pytest -q — 1434 passed, 10 skipped',
+      'License': 'Proprietary — see LICENSE for acceptable-use terms',
+      'Scope': 'Authorized security testing, forensics, and lab validation ONLY',
     },
-    cliUsage: `# Static malware/APK triage
-tensorgate triage --file sample.apk --output report.json
-tensorgate triage --file malware.exe --format json --verbose
+    cliUsage: `# Install
+pip install -r requirements.txt   # covers the platform and every component
+pip install .                    # exposes the tensorgate-doctor console command
 
-# WIPS monitor (requires monitor/AP mode Wi-Fi dongle)
-tensorgate wips start --interface wlan0 --mode passive
-tensorgate wips start --interface wlan0 --mode active --authorized-lab
-tensorgate wips stop
+# Verify the environment first (fastest way to confirm everything is in place)
+python3 -m core.doctor
 
-# Dependency management
-tensorgate deps check      # Verify SHA-256 of external tools
-tensorgate deps install    # Automated install (refactored < 1 GB)
-tensorgate deps verify     # Full supply-chain verification
+# Run the platform (requires root — network interfaces, kernel modules)
+sudo python3 tensorgate.py
 
-# Alert pipeline test
-tensorgate alert test --channel ntfy --topic tensorgate-alerts
-tensorgate alert test --channel telegram --bot-token $TOKEN --chat-id $CHAT_ID
+# Run a component manually during development
+TENSORGATE_LAUNCHED=1 python3 <component>/<entry>.py
 
-# Version & status
-tensorgate --version
-tensorgate status          # RAM usage, active modules, alert queue`,
+# Regression suite
+python3 -m pytest -q             # 1434 passed, 10 skipped
+
+# Release-readiness battery (reports "ready" only when every check passes)
+python3 -c "from core.release import ReleaseChecker; print(ReleaseChecker().run().to_dict())"`,
     benchmarkData: {
-      'Resource Footprint': ['Metric', 'Value'],
-      'Peak RAM': ['< 1 GB (strict ceiling)'],
-      'GPU VRAM': ['128 MB (integrated) sufficient'],
-      'Disk Footprint': ['< 1 GB release (refactored from ~2.5-3 GB)'],
-      'AI/ML Models': ['ZERO — deterministic rules only'],
-      'Paid APIs': ['$0'],
-      'External Tools': ['2 free tools, SHA-256 verified'],
-      'Static Triage': ['PE/ELF/APK', 'Zero-execution, header+entropy+permissions+IOC'],
-      'WIPS Detection': ['Deauth floods, Rogue APs, Spoofed frames', 'Passive IDS default, authorized active lab'],
-      'Alert Latency': ['< 1 second (local ntfy/Telegram)'],
-      'Test Coverage': ['Rule-based unit tests, integration tests'],
-      'Scope Compliance': ['Defensive/Forensics/Authorized Lab ONLY'],
+      'Release': ['Metric', 'Value'],
+      'Version': ['1.0.0', 'Semantic versioning, current release 1.0'],
+      'Test Suite': ['1434 passed', '10 skipped (optional ForensicWave audio stack)'],
+      'Doctor Checks': ['7 PASS / 0 WARN / 0 FAIL', 'Non-zero exit on any failure — scriptable'],
+      'Release Battery': ['10 checks', 'compilation → test_suite, "ready" only when all pass'],
+      'Repository': ['94 Python files', 'requirements.txt verified by AST scan'],
+      'Core Dependencies': ['Standard library only', 'No third-party runtime deps in core/'],
+      'Components': ['8', 'Each with launch handshake + own README'],
+      'Storage': ['JSON manifests', 'SQLite mirror opt-in, generated and verified'],
+      'Notifications': ['Telegram + ntfy.sh', 'One shared bridge, HTML parse mode'],
+      'Configuration': ['1 file', 'config.json — platform + every component'],
+      'Scope': ['Authorized testing only', 'Proprietary license, dual-use'],
     },
     sandboxType: 'tensorgate',
   },

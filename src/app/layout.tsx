@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { shareTechMono, orbitron, vt323 } from './fonts';
+import SwarmRebuild from '@/components/SwarmRebuild';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -32,6 +33,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body>
+        <SwarmRebuild />
         {children}
       </body>
     </html>

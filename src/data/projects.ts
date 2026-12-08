@@ -14,7 +14,6 @@ export interface Project {
   specifications?: Record<string, string>;
   cliUsage?: string;
   benchmarkData?: Record<string, string[]>;
-  sandboxType?: 'echobaud' | 'phaseveil' | 'osint-center' | 'tensorgate';
 }
 
 const echobaudArchitecture = `┌─────────────────────────────────────────────────────────────────────────────┐
@@ -254,7 +253,6 @@ echobaud benchmark [--mode audible|ultrasonic]`,
       'Ultrasonic 0 dB': ['0.535', '0/255', '✅ PASS', '41.3 MB'],
       'Ultrasonic -5 dB': ['0.378', '6/255', '✅ PASS', '41.3 MB'],
     },
-    sandboxType: 'echobaud',
   },
   {
     slug: 'phaseveil',
@@ -324,7 +322,6 @@ phaseveil benchmark [--json bench.json]`,
       'Robustness Sweep': ['27/27 lossless round-trips over 9 cover classes × 3 seeds', 'SNR 9.4–37.6 dB, 0 erasure-induced failures'],
       'Test Suite': ['136 passed in ~95 s', 'Includes live loopback UDP/TCP exchanges'],
     },
-    sandboxType: 'phaseveil',
   },
   {
     slug: 'osint-center',
@@ -402,7 +399,6 @@ python3 download_moscow_map.py --bbox 51.4,-0.15,51.6,0.05 --zoom 8-14 -l london
       'Free-Tier Compliance': ['OpenSky 288 req/day', 'All others reasonable use'],
       'Proxy': ['Local only', 'No third-party proxy sees traffic'],
     },
-    sandboxType: 'osint-center',
   },
   {
     slug: 'tensorgate',
@@ -489,7 +485,6 @@ python3 -c "from core.release import ReleaseChecker; print(ReleaseChecker().run(
       'Configuration': ['1 file', 'config.json — platform + every component'],
       'Scope': ['Authorized testing only', 'Proprietary license, dual-use'],
     },
-    sandboxType: 'tensorgate',
   },
   {
     slug: 'cyber-virtual-mouse',

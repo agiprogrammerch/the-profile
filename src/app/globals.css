@@ -1205,8 +1205,7 @@ footer {
   .status-dot,
   .lock-icon,
   .lock-stream span,
-  .t-cursor,
-  .sandbox-cursor {
+  .t-cursor {
     animation: none !important;
   }
 }
@@ -1414,58 +1413,6 @@ footer {
   margin-bottom: 1.5rem;
 }
 
-.sandbox-section {
-  margin-top: 3rem;
-  padding-top: 3rem;
-  border-top: 1px solid var(--border);
-}
-
-.sandbox-terminal {
-  background: #010801;
-  border: 1px solid var(--border);
-  box-shadow: 0 0 40px rgba(0,255,65,0.08), inset 0 0 40px rgba(0,0,0,0.5);
-}
-
-.sandbox-bar {
-  background: rgba(0,255,65,0.06);
-  border-bottom: 1px solid var(--border);
-  padding: 0.5rem 0.8rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.sandbox-body {
-  padding: 1.2rem 1rem;
-  line-height: 1.8;
-  min-height: 300px;
-  max-height: 500px;
-  overflow-y: auto;
-}
-
-.sandbox-line {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.3rem;
-}
-
-.sandbox-prompt { color: var(--green); white-space: nowrap; }
-.sandbox-input { color: var(--text); }
-.sandbox-output { color: var(--text-dim); padding-left: 1rem; }
-.sandbox-output.green { color: var(--green); }
-.sandbox-output.cyan { color: var(--cyan); }
-.sandbox-output.purple { color: var(--purple); }
-.sandbox-output.error { color: #ff5f56; }
-
-.sandbox-cursor {
-  display: inline-block;
-  width: 8px;
-  height: 1em;
-  background: var(--green);
-  vertical-align: middle;
-  animation: blink 1s step-end infinite;
-}
-
 .quick-commands {
   display: flex;
   flex-wrap: wrap;
@@ -1500,14 +1447,6 @@ footer {
   .project-meta-grid { grid-template-columns: 1fr; }
 }
 
-/* Canvas for sandboxes */
-.sandbox-canvas {
-  width: 100%;
-  height: 200px;
-  background: #000;
-  border: 1px solid var(--border);
-  margin-top: 1rem;
-}
 /* Swarm Rebuild — replay launcher (bottom-left; VisitBadge owns bottom-right) */
 .swarm-replay {
   position: fixed;

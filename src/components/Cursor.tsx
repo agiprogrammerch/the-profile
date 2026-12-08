@@ -64,7 +64,7 @@ export default function Cursor() {
   useEffect(() => {
     if (!isFinePointer) return;
 
-    const interactiveSelector = 'a, button, .skill-card, .project-card, .quick-command, .stat-box, .lock-visual, .terminal-window, .sandbox-terminal, input, textarea, select';
+    const interactiveSelector = 'a, button, .skill-card, .project-card, .quick-command, .stat-box, .lock-visual, .terminal-window, input, textarea, select';
 
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
